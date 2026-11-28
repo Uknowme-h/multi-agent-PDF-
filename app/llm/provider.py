@@ -33,7 +33,7 @@ def get_chat_model() -> BaseChatModel:
     return ChatGoogleGenerativeAI(
         model=settings.llm_model,
         google_api_key=_api_key(),
-        temperature=0,
+        # No temperature: Gemini 4 models use fixed sampling defaults and ignore it.
         timeout=settings.llm_timeout_s,
         max_retries=settings.llm_max_retries,
     )
