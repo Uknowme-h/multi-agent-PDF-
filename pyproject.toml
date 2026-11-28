@@ -24,6 +24,10 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+eval = [
+    "jsonref>=1.1.0",
+    "ragas>=0.4.4",
+]
 ui = [
     "httpx>=0.29.0",
     "streamlit>=1.67.0",
@@ -35,6 +39,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Markdown report rows are long by nature.
+"evals/*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

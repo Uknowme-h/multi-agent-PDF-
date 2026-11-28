@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "timestamp": "2026-11-28 10:56 UTC",
+    "judge": "gemini-4-hydrogen"
+  },
+  "averages": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.902,
+    "context_precision": 0.972
+  },
+  "results": [
+    {
+      "question": "How many days of annual leave do employees get?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.898,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Can I carry over unused leave days, and until when?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.94,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How long is parental leave for primary caregivers?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.906,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What is the hotel limit in Tokyo?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.931,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Who do I contact if I lose my laptop?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.745,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How many days per week can I work remotely?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.993,
+      "context_precision": 1.0
+    },
+    {
+      "question": "When is a doctor's note required?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What uptime does the provider guarantee?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.931,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What service credit applies if uptime drops below 99%?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.962,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How much is the monthly fee?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.833,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How much notice is needed to stop the agreement from renewing?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.954,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Which law governs the agreement?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.993,
+      "context_precision": 0.5
+    },
+    {
+      "question": "Is alcohol covered by it?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.775,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How many vacation days do I get?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.781,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What happens if Northwind pays an invoice late?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.817,
+      "context_precision": 1.0
+    },
+    {
+      "question": "If I stay 3 nights in a London hotel, what is the most I can spend on the room?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.952,
+      "context_precision": 1.0
+    },
+    {
+      "question": "If uptime in a month is 98.5%, what service credit do we get?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.915,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Which document mentions Expensify, and what is it used for?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.913,
+      "context_precision": 1.0
+    }
+  ]
+}
