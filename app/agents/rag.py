@@ -73,7 +73,10 @@ def rag_agent(state: AgentState) -> dict[str, Any]:
         "agent": "rag",
         "args": {"query": query, "k": settings.retrieval_top_k},
         "result": {
-            "hits": [{"filename": h.filename, "page": h.page, "score": h.score} for h in hits]
+            "hits": [
+                {"chunk_id": h.chunk_id, "filename": h.filename, "page": h.page, "score": h.score}
+                for h in hits
+            ]
         },
     }
     if not hits:
