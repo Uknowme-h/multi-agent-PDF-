@@ -1,6 +1,6 @@
 # Demo documents
 
-Fictional documents used in the demo video. Upload them in the Streamlit app
+Fictional documents used in the [demo video](https://www.loom.com/share/089f2f1f906c41bcb4c7729263c9d5bf). Upload them in the Streamlit app
 (http://localhost:8501) and try the prompts below.
 
 | File | Purpose |

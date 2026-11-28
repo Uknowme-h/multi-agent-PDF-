@@ -1,5 +1,8 @@
 # Multi-Agent PDF Assistant
 
+🎥 **Demo video:** [Watch the walkthrough on Loom](https://www.loom.com/share/089f2f1f906c41bcb4c7729263c9d5bf)
+(the documents and prompts used are in [`demo/`](demo/README.md))
+
 Upload PDFs and work with them through chat. A **LangGraph orchestrator** routes every request
 to a specialised agent:
 
