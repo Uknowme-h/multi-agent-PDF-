@@ -146,6 +146,16 @@ class EditSession:
         self.operations.append(op)
         return {**op, "remaining_pages": self.doc.page_count}
 
+    def revert_to(self, version: DocumentVersion) -> dict[str, Any]:
+        """Make the next version a copy of an earlier one (undo). History is kept."""
+        if version.document_id != self.document.id:
+            raise EditFailedError("That version belongs to a different document.")
+        self.doc.close()
+        self.doc = pymupdf.open(stream=storage.read_file(version.path), filetype="pdf")
+        op = {"op": "revert", "to_version": version.version}
+        self.operations.append(op)
+        return {**op, "pages": self.doc.page_count}
+
     # ------------------------------------------------------------------ commit
 
     def commit(self, db: Session) -> DocumentVersion | None:

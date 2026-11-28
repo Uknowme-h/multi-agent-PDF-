@@ -12,7 +12,7 @@ from langgraph.graph.state import CompiledStateGraph
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app.agents import rag, respond, upload
+from app.agents import edit, rag, respond, upload
 from app.agents.common import Node
 from app.agents.orchestrator import UPLOAD_ROUTE, make_orchestrator
 from app.agents.state import AgentState
@@ -28,6 +28,7 @@ class AgentSpec:
 AGENTS: dict[str, AgentSpec] = {
     UPLOAD_ROUTE: AgentSpec(upload.upload_agent, None),
     "rag": AgentSpec(rag.rag_agent, rag.DESCRIPTION),
+    "edit": AgentSpec(edit.edit_agent, edit.DESCRIPTION),
     "respond": AgentSpec(respond.respond_agent, respond.DESCRIPTION),
 }
 
