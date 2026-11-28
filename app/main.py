@@ -7,12 +7,14 @@ from app.api import health
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.db.session import init_db
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
+    init_db()
     yield
 
 
