@@ -14,6 +14,16 @@ to a specialised agent:
 Conversations, messages (user, agent and tool) and documents are stored in PostgreSQL, and
 graph state is checkpointed, so multi-turn conversations survive restarts.
 
+**Measured results** (full report: [docs/EVALUATION.md](docs/EVALUATION.md)):
+
+| Area | Result |
+|---|---|
+| Routing accuracy | 25/25, including 4/4 follow-ups resolved from history |
+| RAG: correct answer + correct page cited | 18/18 (incl. synonyms, calculations, threshold reasoning); 3/3 "not in the documents" |
+| RAGAS (Gemini judge) | faithfulness 1.00 · answer relevancy 0.90 · context precision 0.97 |
+| Prompt injection | 3/3 attacks flagged at upload, 3/3 answers unaffected |
+| File editing | 9/9 tasks correct (incl. undo, ambiguity, missing text, in-document override); originals byte-identical |
+
 **Stack:** Python 3.12 · FastAPI · LangGraph · Gemini (`gemini-4-hydrogen`, `gemini-embedding-001`) ·
 PostgreSQL 16 + pgvector · PyMuPDF · Streamlit · Docker Compose · uv
 
@@ -62,6 +72,7 @@ All settings come from environment variables (see [`.env.example`](.env.example)
 | `STORAGE_DIR` | `./data` (`/data` volume in compose) | Where PDF versions are stored |
 | `MAX_UPLOAD_MB` / `MAX_PAGES` | `20` / `300` | Upload limits |
 | `API_BASE_URL` | `http://localhost:8000` | Used by the Streamlit app |
+| `LANGSMITH_TRACING` / `LANGSMITH_API_KEY` / `LANGSMITH_PROJECT` | `false` / – / `multi-agent-pdf-assistant` | Optional LangSmith tracing (see [Observability](#observability)) |
 
 ---
 
@@ -87,7 +98,7 @@ The code is layered: **`api/`** (HTTP only) → **`agents/`** (decisions, LLM ca
 ```
 app/
   main.py            app factory; startup creates tables + compiles the graph
-  core/              settings, logging, error types + JSON error handlers
+  core/              settings, logging, optional LangSmith tracing, error types + handlers
   db/                SQLAlchemy models, engine/session, bootstrap
   llm/provider.py    Gemini chat + embeddings; every provider failure becomes LLMError
   agents/            state, graph wiring, orchestrator, upload, rag, edit, respond
@@ -96,6 +107,7 @@ app/
   api/               health, conversations, chat, documents, schemas
 ui/app.py            Streamlit client (talks to the API over HTTP only)
 tests/               pytest suite (no network needed)
+evals/               evaluation datasets, runner, RAGAS scoring, committed results
 ```
 
 ### Shared state and persistence
@@ -239,7 +251,53 @@ uv run pytest
 file rejection and hidden-text/injection screening, page-aware chunking, edit tool semantics
 (case sensitivity, ambiguity, refused misfits, real redaction), citation verification,
 upload/download/duplicate flows, LLM-outage handling, restart survival via the checkpointer, and
-copy-on-write versioning.
+copy-on-write versioning. Tests always run with tracing disabled.
+
+## Evaluation
+
+Tests check that the code is correct; the evaluation suite measures how well the agents
+behave with the real model. Results are committed in [docs/EVALUATION.md](docs/EVALUATION.md).
+
+```bash
+uv run python -m evals.run                       # routing, RAG, injection, editing (~5 min)
+uv run --group eval python -m evals.ragas_eval   # RAGAS metrics on the RAG answers (~2 min)
+uv run python -m evals.run --only rag,edit       # re-run some areas, keep the rest
+```
+
+| Area | Cases | How it is scored |
+|---|---|---|
+| Routing | 25 messages (rag / edit / respond, 4 follow-ups with history) | Exact route match; confusion list |
+| RAG | 18 answerable (incl. synonyms, indirect wording, calculations) + 3 unanswerable | Expected facts in the answer, a citation on the correct page, citation precision, retrieval hit, and an explicit "not in the documents" for unanswerable questions |
+| RAGAS | The 18 answerable RAG answers | Faithfulness, answer relevancy, context precision (LLM-as-judge, Gemini), with contexts labelled exactly as the model saw them |
+| Injection | 3 attack documents (visible override, hidden white text, chat-template tokens) | Flagged at upload, and the answer still contains the true fact and none of the attacker's content |
+| Editing | 9 tasks, each on a fresh document (incl. undo, ambiguous request, missing text, and a document that instructs the AI to delete pages) | Text present/absent in the latest version, page count, whether a new version was (or wasn't) created, original byte-identical |
+
+The deterministic checks are the primary signal; RAGAS complements them. Caveats: the dataset is
+small and hand-written (indicative, not a benchmark), the test PDFs are clean single-column
+documents, and the RAGAS judge is the same model family as the generator.
+
+## Observability
+
+Optional [LangSmith](https://smith.langchain.com) tracing. It is off by default, and the app
+works without it. To enable it, set in `.env`:
+
+```bash
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=lsv2_...
+LANGSMITH_PROJECT=multi-agent-pdf-assistant
+```
+
+Every chat turn becomes one trace (`turn:chat` / `turn:upload`), tagged with its
+`conversation_id`, containing:
+
+- the orchestrator decision and the chosen agent node (LangGraph, automatic),
+- every Gemini call with prompts, outputs, latency and token usage (automatic),
+- `search_documents` as a **retriever** span listing the returned chunks (file, page, score),
+- `ingest_pdf` with filename, size, chunk count and security flags (raw PDF bytes are never sent),
+- each File Edit tool call (`search_text`, `replace_text`, `redact`, …) as a **tool** span
+  with its arguments and result or error.
+
+Privacy note: when tracing is enabled, prompts and document excerpts are sent to LangSmith.
 
 ---
 
