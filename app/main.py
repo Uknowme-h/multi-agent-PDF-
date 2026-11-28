@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import health
+from app.api import conversations, health
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Multi-Agent PDF Assistant", version="0.1.0", lifespan=lifespan)
     register_exception_handlers(app)
     app.include_router(health.router)
+    app.include_router(conversations.router)
     return app
 
 
