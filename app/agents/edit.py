@@ -12,6 +12,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import StructuredTool
+from langsmith import traceable
 from sqlalchemy.orm import Session
 
 from app.agents.common import conversation_uuid, guarded, latest_user_text, recent_history
@@ -152,7 +153,8 @@ class _Workspace:
         try:
             if tool is None:
                 raise EditFailedError(f"Unknown tool '{name}'.")
-            result = tool.func(**args)
+            # Traced as a tool span in LangSmith (no-op when tracing is off).
+            result = traceable(run_type="tool", name=name)(tool.func)(**args)
             event["result"] = result
             output = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
         except AppError as exc:

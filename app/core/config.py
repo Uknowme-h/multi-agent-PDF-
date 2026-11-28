@@ -23,6 +23,16 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    # Optional LangSmith tracing (off unless enabled and a key is set).
+    langsmith_tracing: bool = False
+    langsmith_api_key: str = ""
+    langsmith_project: str = "multi-agent-pdf-assistant"
+    langsmith_endpoint: str = ""
+
+    @property
+    def tracing_enabled(self) -> bool:
+        return self.langsmith_tracing and bool(self.langsmith_api_key)
+
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024

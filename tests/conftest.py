@@ -1,6 +1,11 @@
-import hashlib
-import math
-from collections.abc import Callable, Iterator
+import os
+
+# Never send test runs to LangSmith, whatever .env says (env vars override .env).
+os.environ["LANGSMITH_TRACING"] = "false"
+
+import hashlib  # noqa: E402
+import math  # noqa: E402
+from collections.abc import Callable, Iterator  # noqa: E402
 
 import pymupdf
 import pytest

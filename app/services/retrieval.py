@@ -1,6 +1,8 @@
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
+from langsmith import traceable
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, aliased
 
@@ -19,6 +21,29 @@ class RetrievedChunk:
     score: float  # cosine similarity, higher is better
 
 
+def _trace_inputs(inputs: dict[str, Any]) -> dict[str, Any]:
+    return {k: str(v) for k, v in inputs.items() if k in ("conversation_id", "query", "k")}
+
+
+def _trace_outputs(hits: list[RetrievedChunk]) -> dict[str, Any]:
+    return {
+        "documents": [
+            {
+                "page_content": h.text,
+                "metadata": {"filename": h.filename, "page": h.page, "version": h.version,
+                             "score": h.score, "chunk_id": h.chunk_id},
+            }
+            for h in hits
+        ]
+    }
+
+
+@traceable(
+    run_type="retriever",
+    name="search_documents",
+    process_inputs=_trace_inputs,
+    process_outputs=_trace_outputs,
+)
 def search_chunks(
     db: Session,
     conversation_id: uuid.UUID,

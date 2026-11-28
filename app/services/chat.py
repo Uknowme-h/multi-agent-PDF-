@@ -69,7 +69,13 @@ def _run_turn(
         conversation.title = content[:60]
     persisted = [add_message(db, conversation_id, "user", content, meta=meta)]
 
-    config = {"configurable": {"thread_id": str(conversation_id)}}
+    config = {
+        "configurable": {"thread_id": str(conversation_id)},
+        # Shown in LangSmith when tracing is enabled: filter traces by conversation.
+        "run_name": f"turn:{meta.get('type', 'chat')}",
+        "metadata": {"conversation_id": str(conversation_id), **meta},
+        "tags": [meta.get("type", "chat")],
+    }
     turn = new_turn_input(str(conversation_id), HumanMessage(content), pending_upload)
     state: AgentState = get_graph().invoke(turn, config)
 

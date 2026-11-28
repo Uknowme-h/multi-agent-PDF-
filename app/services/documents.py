@@ -2,6 +2,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 
+from langsmith import traceable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,6 +25,18 @@ class IngestResult:
     duplicate: bool = False
 
 
+@traceable(
+    name="ingest_pdf",
+    # Never send raw PDF bytes to the tracing backend.
+    process_inputs=lambda i: {"filename": i["filename"], "size_bytes": len(i["data"])},
+    process_outputs=lambda r: {
+        "document_id": str(r.document.id),
+        "pages": r.document.page_count,
+        "chunks": r.chunk_count,
+        "duplicate": r.duplicate,
+        "security_flags": r.document.security_flags,
+    },
+)
 def ingest_pdf(db: Session, conversation_id: uuid.UUID, filename: str, data: bytes) -> IngestResult:
     """Validate, embed and store an uploaded PDF as version 1 of a new document."""
     get_conversation(db, conversation_id)
