@@ -55,7 +55,7 @@ def validate_and_extract(data: bytes, filename: str, settings: Settings) -> Extr
         flags = _active_content_flags(doc)
         pages: list[PageText] = []
         for index, page in enumerate(doc, start=1):
-            visible, hidden_spans = _visible_text(page)
+            visible, hidden_spans = visible_text(page)
             cleaned = sanitize_text(visible)
             pages.append(PageText(page=index, text=cleaned.text))
 
@@ -97,7 +97,7 @@ def _check_basics(data: bytes, filename: str, settings: Settings) -> None:
         raise UnsupportedMediaError(f"'{filename}' is not a PDF file.")
 
 
-def _visible_text(page: pymupdf.Page) -> tuple[str, int]:
+def visible_text(page: pymupdf.Page) -> tuple[str, int]:
     """Extract text a human reader would see, dropping spans that are hidden.
 
     Hidden = fully transparent / invisible render mode, white, microscopic, or outside the
