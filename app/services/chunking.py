@@ -31,14 +31,16 @@ def _split(text: str, size: int, overlap: int) -> list[str]:
     if len(text) <= size:
         return [text]
 
+    # Units are capped below `size` so the overlap from the previous chunk always fits.
+    limit = max(size - overlap, size // 2)
     pieces = [p.strip() for p in text.split("\n\n") if p.strip()]
     units: list[str] = []
     for piece in pieces:
-        if len(piece) <= size:
+        if len(piece) <= limit:
             units.append(piece)
             continue
         for sentence in _SENTENCE_END.split(piece):
-            units.extend(_hard_wrap(sentence, size))
+            units.extend(_hard_wrap(sentence, limit))
 
     chunks: list[str] = []
     current = ""
